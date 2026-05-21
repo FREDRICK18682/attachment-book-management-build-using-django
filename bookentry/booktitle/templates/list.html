@@ -1,0 +1,95 @@
+{% extends "base.html" %} {%block title%} <h1>Book List</h1> {%endblock%} 
+{%block content%} 
+
+<div class="d-flex justify-content-between nb-3">
+    <h2>Book list</h2>
+    <a class="btn btn-primary" href="{%url 'create'%}">Add book</a>
+</div>
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>book id</th>
+            <th>book title</th>
+            <th>book Author</th>
+            <th>actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if books %}
+        {%for book in books%}
+        <tr>
+            <td>{{forloop.counter}}</td>
+            <td>{{book.book_id}}</td>
+            <td>{{book.book_title}}</td>
+            <td>{{book.book_author}}</td>
+            <td>
+                <a href="{%url 'update' book.pk%}" class="btn btn-success btn-sm">
+                    edit
+                </a>
+                <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="{{book.pk}}">Delete</button>
+            </td>
+        </tr>
+        {%endfor%} {%else%}
+        <tr>
+            <td class="text-center" colspan="5">No Book Found....</td>
+        </tr>
+        {%endif%}
+    </tbody>
+    <!-- Button trigger modal -->
+
+<!-- Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">
+          Confirm Delete!
+        </h5>
+
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        Are you sure you want to delete?
+      </div>
+
+      <div class="modal-footer">
+
+        <form method="POST" id="deleteForm">
+          {% csrf_token %}
+
+          <button type="submit" class="btn btn-danger">
+            Yes, Delete
+          </button>
+        </form>
+
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+    const deleteModal = document.getElementById('deleteModal');
+
+    deleteModal.addEventListener('show.bs.modal', function(event) {
+
+        const button = event.relatedTarget;
+
+        const bookid = button.getAttribute('data-id');
+
+        const deleteForm = document.getElementById('deleteForm');
+
+        deleteForm.action = `/delete/${bookid}/`;
+    });
+</script>
+</table>
+
+{%endblock%}
